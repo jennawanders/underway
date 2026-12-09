@@ -507,7 +507,10 @@ function pillLine(p) {
 }
 
 /* ---------- ui state ---------- */
-let tab = 'today', cur = today(), pendingPaste = false;
+let tab = 'today', cur = today();
+const PEND = 'underway-pending';
+const isPending = () => Date.now() - Number(localStorage.getItem(PEND) || 0) < 20 * 60000;
+const setPending = on => on ? localStorage.setItem(PEND, String(Date.now())) : localStorage.removeItem(PEND);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => Number(n || 0).toLocaleString();
@@ -552,7 +555,7 @@ function actLine(a, fallbackWhere) {
 function viewToday() {
   const x = day(cur), T = S.settings.targets;
   let h = '';
-  if (pendingPaste) h += `<div class="banner">Back from Shortcuts? <span style="flex:1"></span><button class="btn" data-a="paste">Paste health data</button></div>`;
+  if (isPending()) h += `<div class="banner">Back from Shortcuts? <span style="flex:1"></span><button class="btn" data-a="paste">Paste health data</button></div>`;
 
   // where
   const places = recentPlaces();
@@ -969,7 +972,7 @@ flights: [Health Samples 5]</pre>
     <li>Add <b>Copy to Clipboard</b>.</li>
     <li>Run it once from Shortcuts and allow Health access.</li>
   </ol>
-  <p class="small" style="margin:8px 0 0"><b>Every day:</b> tap <b>Sync Apple Health</b> on the Today tab. Shortcuts runs, then come back here (tap the small back arrow at the top left) and tap <b>Paste health data</b>.</p>
+  <p class="small" style="margin:8px 0 0"><b>Every day:</b> tap <b>Sync Apple Health</b> on the Today tab. Shortcuts runs, then switch back to Underway. It asks you to tap <b>Paste health data</b>, then tap the <b>Paste</b> bubble your iPhone shows, then <b>Save</b>. Nothing fills in until you do that paste: the Shortcut only copies the numbers.</p>
   <p class="small muted" style="margin:8px 0 0"><b>Optional, more automatic:</b> in Shortcuts → Automation, add a daily 9 pm automation that runs ${n} and set it to Run Immediately. The data waits on your clipboard with its date attached, so pasting it the next morning still files it under the right day.</p>`;
 }
 
@@ -1060,10 +1063,16 @@ function editSheet(k) {
     <p class="small muted">Usually filled in by Apple Health sync. You can type it in here.</p>${sheetBtns('editsave', 'Save').replace('data-a="editsave"', `data-a="editsave" data-k="${k}"`)}`);
   setTimeout(() => $('#editVal')?.focus(), 50);
 }
+function backSheet() {
+  sheet(`<h3>Back from Shortcuts</h3>
+    <p class="small muted" style="margin-top:0">Tap below, then tap the little <b>Paste</b> bubble your iPhone shows.</p>
+    <button class="btn block" data-a="paste" style="padding:16px">⌚ Paste health data</button>
+    <div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="notnow">Not now</button></div>`);
+}
 function pasteSheet(txt) {
   sheet(`<h3>Paste health data</h3>
-    <p class="small muted" style="margin-top:0">Long-press the box and tap Paste. It should start with UNDERWAY.</p>
-    <textarea id="pasteBox" style="min-height:150px">${esc(txt || '')}</textarea>${sheetBtns('pastego', 'Use this')}`);
+    <p class="small muted" style="margin-top:0">${txt ? "This is what was on your clipboard, but there are no step, exercise or active calorie numbers in it. Check the Text action in your Shortcut against the Guide tab, or type the numbers in." : 'Tap in the box, tap <b>Paste</b>, then <b>Use this</b>. It should start with UNDERWAY.'}</p>
+    <textarea id="pasteBox" style="min-height:150px" placeholder="UNDERWAY&#10;date: …&#10;steps: …">${esc(txt || '')}</textarea>${sheetBtns('pastego', 'Use this')}`);
 }
 let trkType = 'check';
 function trkSheet() {
@@ -1184,7 +1193,7 @@ function handleSync(txt) {
 async function doPaste() {
   let txt = '';
   try { txt = await navigator.clipboard.readText(); } catch (e) {}
-  pendingPaste = false;
+  setPending(false);
   if (!txt) { pasteSheet(''); return; }
   handleSync(txt);
 }
@@ -1315,11 +1324,12 @@ document.addEventListener('click', async e => {
     case 'delgoal': if (!confirm('Delete this goal?')) return; S.goals.splice(Number(el.dataset.i), 1); save(); break;
 
     case 'sync': {
-      pendingPaste = true; render();
+      setPending(true); render();
       location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(S.settings.shortcutName);
       return;
     }
-    case 'paste': await doPaste(); return;
+    case 'paste': closeSheet(); await doPaste(); return;
+    case 'notnow': setPending(false); closeSheet(); break;
     case 'pastego': { const t = $('#pasteBox').value; closeSheet(); handleSync(t); return; }
     case 'syncsave': {
       const d = day(syncDraft.target, true);
@@ -1383,12 +1393,14 @@ function exportData() {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
+    if (isPending() && !$('#sheet').innerHTML) { tab = 'today'; setTimeout(backSheet, 300); }
     if (cur !== today() && diffDays(cur, today()) === 1 && !S.days[cur]) cur = today(); // new day rolled over
     render();
   }
 });
 
 render();
+if (isPending()) backSheet();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

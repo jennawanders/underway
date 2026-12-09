@@ -1,6 +1,6 @@
 // Offline support. The page itself: try the network for up to 3 seconds (so updates show up),
 // otherwise use the saved copy. Icons and manifest: saved copy first.
-const CACHE = 'underway-v5';
+const CACHE = 'underway-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
