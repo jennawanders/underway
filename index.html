@@ -1071,7 +1071,7 @@ function backSheet() {
 }
 function pasteSheet(txt) {
   sheet(`<h3>Paste health data</h3>
-    <p class="small muted" style="margin-top:0">${txt ? "This is what was on your clipboard, but there are no step, exercise or active calorie numbers in it. Check the Text action in your Shortcut against the Guide tab, or type the numbers in." : 'Tap in the box, tap <b>Paste</b>, then <b>Use this</b>. It should start with UNDERWAY.'}</p>
+    <p class="small muted" style="margin-top:0">${txt && !/underway/i.test(txt) ? "This is what's on your clipboard, and it isn't from the Shortcut, so the Shortcut didn't copy anything. Make sure its last action is <b>Copy to Clipboard</b>, then run it again." : txt ? "This is what was on your clipboard, but there are no step, exercise or active calorie numbers in it. Check the Text action in your Shortcut against the Guide tab, or type the numbers in." : 'Tap in the box, tap <b>Paste</b>, then <b>Use this</b>. It should start with UNDERWAY.'}</p>
     <textarea id="pasteBox" style="min-height:150px" placeholder="UNDERWAY&#10;date: …&#10;steps: …">${esc(txt || '')}</textarea>${sheetBtns('pastego', 'Use this')}`);
 }
 let trkType = 'check';
