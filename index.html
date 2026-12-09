@@ -957,9 +957,9 @@ function shortcutHelp() {
   <ol class="steps small">
     <li>Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>${n}</b> (exactly, so the button here can find it).</li>
     <li>Add <b>Find Health Samples</b>. Set Type to <b>Steps</b>. Change the filter to <b>Start Date is Today</b>. Turn on <b>Group By: Day</b>. Grouping stops your phone and watch from being counted twice.</li>
-    <li>Add four more <b>Find Health Samples</b> actions the same way: <b>Active Energy</b>, <b>Exercise Minutes</b>, <b>Walking + Running Distance</b>, <b>Flights Climbed</b>.</li>
+    <li>Add four more <b>Find Health Samples</b> actions the same way: <b>Active Calories</b> (Active Energy on some iPhones), <b>Exercise Minutes</b> (or Exercise Time), <b>Walking + Running Distance</b>, <b>Flights Climbed</b>.</li>
     <li>Add <b>Format Date</b>: Date = Current Date, Format = Custom, <code>yyyy-MM-dd</code>.</li>
-    <li>Add a <b>Text</b> action and type the lines below. Where it says [ ], tap and insert the matching Health Samples result, in order:</li>
+    <li>Add a <b>Text</b> action and type the lines below. Where it says [ ], tap that spot, tap <b>Select Variable</b> in the bar above the keyboard, then tap the blue result of the matching Find action:</li>
   </ol>
   <pre class="code">UNDERWAY
 date: [Formatted Date]
@@ -969,7 +969,7 @@ exercise: [Health Samples 3]
 distance: [Health Samples 4]
 flights: [Health Samples 5]</pre>
   <ol class="steps small" start="6">
-    <li>Add <b>Copy to Clipboard</b>.</li>
+    <li>Add <b>Copy to Clipboard</b> as the last action. If the shortcut has <b>Show</b> or <b>Stop and output</b> actions, delete them.</li>
     <li>Run it once from Shortcuts and allow Health access.</li>
   </ol>
   <p class="small" style="margin:8px 0 0"><b>Every day:</b> tap <b>Sync Apple Health</b> on the Today tab. Shortcuts runs, then switch back to Underway. It asks you to tap <b>Paste health data</b>, then tap the <b>Paste</b> bubble your iPhone shows, then <b>Save</b>. Nothing fills in until you do that paste: the Shortcut only copies the numbers.</p>
